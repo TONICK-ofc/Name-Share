@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar projeto
+        uses: actions/checkout@v4
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -24,26 +25,27 @@ jobs:
 
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Aceitar licencas Android
-        run: yes | sdkmanager --licenses
-
-      - name: Instalar Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        with:
+          accept-android-sdk-licenses: true
+          packages: |
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Compilar NameShare
-        run: |
-          unzip -o NameShare-GitHub-Actions.zip
-          cd NameShare-Android-v0.1
-          gradle assembleDebug
+      - name: Extrair projeto
+        run: unzip -o NameShare-GitHub-Actions.zip
+
+      - name: Compilar APK
+        working-directory: NameShare-Android-v0.1
+        run: gradle assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: NameShare-APK
           path: NameShare-Android-v0.1/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
